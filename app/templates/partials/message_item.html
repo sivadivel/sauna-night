@@ -1,0 +1,24 @@
+<div id="msg-{{ msg.id }}" class="flex gap-3 py-3 border-b border-[#2c1a0e]">
+  <div class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
+       style="background:#2c1a0e;color:#fb923c;">
+    {{ msg.user.username[0].upper() }}
+  </div>
+  <div class="flex-1 min-w-0">
+    <div class="flex items-baseline gap-2">
+      <span class="text-sm font-semibold" style="color:#fb923c;">{{ msg.user.username }}</span>
+      <span class="text-xs" style="color:#7c4a1e;">
+        {{ msg.created_at.strftime('%b %-d, %-I:%M %p') }}
+      </span>
+    </div>
+    <p class="text-sm mt-0.5 break-words" style="color:#fdf6ee;">{{ msg.content }}</p>
+  </div>
+  {% if user.id == msg.user_id or user.is_admin %}
+  <button
+    hx-delete="/messages/{{ msg.id }}"
+    hx-target="#msg-{{ msg.id }}"
+    hx-swap="outerHTML"
+    hx-confirm="Delete this message?"
+    class="flex-shrink-0 text-xs opacity-40 hover:opacity-100 transition"
+    style="color:#fb923c;">✕</button>
+  {% endif %}
+</div>

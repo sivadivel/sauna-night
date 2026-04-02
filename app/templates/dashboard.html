@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sauna Night{% endblock %}
+{% block content %}
+
+<div class="mb-8">
+  <h1 class="text-3xl font-bold" style="color:#fb923c;">This week's sauna</h1>
+  <p class="text-sm mt-1" style="color:#7c4a1e;">Vote for your preferred time. Most votes wins.</p>
+</div>
+
+<div class="card rounded-xl p-6 mb-6">
+  {% if poll %}
+    {% include "partials/poll_votes.html" %}
+  {% else %}
+    <p class="text-sm text-center py-6" style="color:#7c4a1e;">No poll yet — check back soon.</p>
+  {% endif %}
+</div>
+
+<div class="card rounded-xl p-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold" style="color:#fb923c;">Board</h2>
+    <a href="/messages" class="text-sm" style="color:#c2844a;">See all →</a>
+  </div>
+  {% if recent_messages %}
+    {% for msg in recent_messages %}
+    <div class="flex gap-3 py-2 {% if not loop.last %}border-b border-[#2c1a0e]{% endif %}">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
+           style="background:#2c1a0e;color:#fb923c;">
+        {{ msg.user.username[0].upper() }}
+      </div>
+      <div>
+        <span class="text-sm font-medium" style="color:#c2844a;">{{ msg.user.username }}</span>
+        <p class="text-sm mt-0.5" style="color:#fdf6ee;">{{ msg.content }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-sm" style="color:#7c4a1e;">Nothing yet — <a href="/messages" style="color:#fb923c;">be the first to post</a>.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

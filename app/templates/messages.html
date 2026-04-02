@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Board — Sauna Night{% endblock %}
+{% block content %}
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-3xl font-bold" style="color:#fb923c;">Board</h1>
+    <p class="text-sm mt-1" style="color:#7c4a1e;">The club chat. Keep it warm.</p>
+  </div>
+</div>
+
+<div class="card rounded-xl p-5 mb-6">
+  <form hx-post="/messages"
+        hx-target="#message-list"
+        hx-swap="afterbegin"
+        hx-on::after-request="this.reset()"
+        class="flex gap-3">
+    <input type="text" name="content" placeholder="Say something…"
+           required maxlength="500" class="flex-1" />
+    <button type="submit" class="btn-primary whitespace-nowrap">Post</button>
+  </form>
+</div>
+
+<div class="card rounded-xl px-5" id="message-list">
+  {% for msg in messages %}
+    {% include "partials/message_item.html" %}
+  {% else %}
+    <p class="text-sm py-6 text-center" style="color:#7c4a1e;">No messages yet.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Admin — Sauna Night{% endblock %}
+{% block content %}
+
+<div class="mb-8">
+  <h1 class="text-3xl font-bold" style="color:#fb923c;">Admin</h1>
+</div>
+
+<!-- Create Poll -->
+<div class="card rounded-xl p-6 mb-6">
+  <h2 class="text-lg font-semibold mb-4" style="color:#fb923c;">New weekly poll</h2>
+  <form method="post" action="/admin/polls" class="flex flex-col gap-4">
+    <div>
+      <label>Poll title</label>
+      <input type="text" name="title" placeholder="e.g. Week of April 7" required class="mt-1" />
+    </div>
+    <div>
+      <label>Time options <span style="color:#7c4a1e;">(one per line)</span></label>
+      <textarea name="options" rows="4" placeholder="Friday 7pm&#10;Saturday 2pm&#10;Sunday 5pm" required class="mt-1"></textarea>
+    </div>
+    <button type="submit" class="btn-primary self-start">Create poll</button>
+  </form>
+</div>
+
+<!-- Past Polls -->
+{% if polls %}
+<div class="card rounded-xl p-6 mb-6">
+  <h2 class="text-lg font-semibold mb-4" style="color:#fb923c;">Polls</h2>
+  <div class="flex flex-col gap-3">
+  {% for poll in polls %}
+    <div class="flex items-center justify-between p-3 rounded-lg" style="background:#130b04;border:1px solid #2c1a0e;">
+      <div>
+        <span class="text-sm font-medium" style="color:#fdf6ee;">{{ poll.title }}</span>
+        <span class="ml-2 text-xs px-2 py-0.5 rounded-full {% if poll.is_closed %}opacity-50{% endif %}"
+              style="background:#2c1a0e;color:#c2844a;">
+          {{ 'closed' if poll.is_closed else 'open' }}
+        </span>
+        <span class="ml-2 text-xs" style="color:#7c4a1e;">{{ poll.votes | length }} vote{{ 's' if poll.votes | length != 1 else '' }}</span>
+      </div>
+      {% if not poll.is_closed %}
+      <form method="post" action="/admin/polls/{{ poll.id }}/close">
+        <button type="submit" class="text-xs btn-ghost py-1">Close</button>
+      </form>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Invite Links -->
+<div class="card rounded-xl p-6">
+  <h2 class="text-lg font-semibold mb-4" style="color:#fb923c;">Invite links</h2>
+  <form method="post" action="/admin/invites" class="flex gap-3 mb-5">
+    <input type="text" name="note" placeholder="Note (optional, e.g. 'for Alex')" class="flex-1" />
+    <button type="submit" class="btn-primary whitespace-nowrap">Generate</button>
+  </form>
+
+  {% if invites %}
+  <div class="flex flex-col gap-2">
+  {% for invite in invites %}
+    <div class="p-3 rounded-lg text-sm {% if invite.used %}opacity-50{% endif %}" style="background:#130b04;border:1px solid #2c1a0e;">
+      <div class="flex items-center justify-between gap-3">
+        <code class="text-xs break-all" style="color:{% if invite.used %}#7c4a1e{% else %}#c2844a{% endif %};">
+          {{ base_url }}/register/{{ invite.token }}
+        </code>
+        <span class="flex-shrink-0 text-xs px-2 py-0.5 rounded-full" style="background:#2c1a0e;color:#7c4a1e;">
+          {{ 'used' if invite.used else 'open' }}
+        </span>
+      </div>
+      {% if invite.note %}
+      <p class="mt-1 text-xs" style="color:#7c4a1e;">{{ invite.note }}{% if invite.used_by %} → {{ invite.used_by }}{% endif %}</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  {% else %}
+    <p class="text-sm" style="color:#7c4a1e;">No invites generated yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

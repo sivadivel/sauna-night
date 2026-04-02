@@ -1,0 +1,74 @@
+<div id="poll-section">
+  {% if poll %}
+  <div class="mb-1 flex items-center justify-between">
+    <h2 class="text-lg font-semibold" style="color:#fb923c;">{{ poll.title }}</h2>
+    <span class="text-xs" style="color:#7c4a1e;">{{ total_votes }} vote{{ 's' if total_votes != 1 else '' }}</span>
+  </div>
+
+  {% if poll.is_closed %}
+    <p class="text-xs mb-3 text-[#7c4a1e]">This poll is closed.</p>
+    {% for opt in poll.options %}
+    {% set count = vote_counts.get(opt.id, 0) %}
+    {% set pct = ((count / total_votes * 100) | round(0) | int) if total_votes else 0 %}
+    <div class="mb-2">
+      <div class="flex justify-between text-sm mb-1">
+        <span {% if voted_option_id == opt.id %}style="color:#fb923c;font-weight:600;"{% else %}style="color:#c2844a;"{% endif %}>{{ opt.label }}</span>
+        <span style="color:#7c4a1e;">{{ count }}</span>
+      </div>
+      <div class="h-2 rounded-full" style="background:#2c1a0e;">
+        <div class="h-2 rounded-full" style="background:#ea580c;width:{{ pct }}%;transition:width 0.4s;"></div>
+      </div>
+    </div>
+    {% endfor %}
+
+  {% elif has_voted %}
+    <p class="text-xs mb-3 text-[#7c4a1e]">Your vote is in — change it any time before the poll closes.</p>
+    {% for opt in poll.options %}
+    {% set count = vote_counts.get(opt.id, 0) %}
+    {% set pct = ((count / total_votes * 100) | round(0) | int) if total_votes else 0 %}
+    <div class="mb-2">
+      <div class="flex justify-between text-sm mb-1">
+        <span {% if voted_option_id == opt.id %}style="color:#fb923c;font-weight:600;"{% else %}style="color:#c2844a;"{% endif %}>{{ opt.label }}{% if voted_option_id == opt.id %} ✓{% endif %}</span>
+        <span style="color:#7c4a1e;">{{ count }}</span>
+      </div>
+      <div class="h-2 rounded-full" style="background:#2c1a0e;">
+        <div class="h-2 rounded-full" style="background:#ea580c;width:{{ pct }}%;transition:width 0.4s;"></div>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="mt-3 flex flex-wrap gap-2">
+    {% for opt in poll.options %}
+    <form hx-post="/polls/{{ poll.id }}/vote"
+          hx-target="#poll-section"
+          hx-swap="outerHTML">
+      <input type="hidden" name="option_id" value="{{ opt.id }}" />
+      <button type="submit"
+        class="text-xs px-3 py-1 rounded-full border transition"
+        style="{% if voted_option_id == opt.id %}background:#ea580c;color:white;border-color:#ea580c;{% else %}background:transparent;color:#c2844a;border-color:#3d2010;{% endif %}">
+        {{ opt.label }}
+      </button>
+    </form>
+    {% endfor %}
+    </div>
+
+  {% else %}
+    <p class="text-xs mb-3 text-[#7c4a1e]">Pick a time that works for you.</p>
+    <div class="flex flex-col gap-2">
+    {% for opt in poll.options %}
+    <form hx-post="/polls/{{ poll.id }}/vote"
+          hx-target="#poll-section"
+          hx-swap="outerHTML">
+      <input type="hidden" name="option_id" value="{{ opt.id }}" />
+      <button type="submit"
+        class="w-full text-left px-4 py-3 rounded-lg border transition text-sm font-medium"
+        style="background:#2c1a0e;border-color:#3d2010;color:#fdf6ee;"
+        onmouseover="this.style.borderColor='#ea580c'"
+        onmouseout="this.style.borderColor='#3d2010'">
+        {{ opt.label }}
+      </button>
+    </form>
+    {% endfor %}
+    </div>
+  {% endif %}
+  {% endif %}
+</div>
